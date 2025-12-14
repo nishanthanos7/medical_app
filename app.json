@@ -13,7 +13,12 @@
       "backgroundColor": "#ffffff"
     },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSSpeechRecognitionUsageDescription": "This app needs access to speech recognition to convert your voice to text.",
+        "NSMicrophoneUsageDescription": "This app needs access to your microphone to record your voice."
+      },
+      "bundleIdentifier": "com.telemedicinenepal.app"
     },
     "android": {
       "adaptiveIcon": {
@@ -21,10 +26,22 @@
         "backgroundColor": "#ffffff"
       },
       "edgeToEdgeEnabled": true,
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ],
+      "package": "com.telemedicinenepal.app"
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-speech-recognition"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "c70874c1-e9fe-4f18-8265-6b39afaa4220"
+      }
     }
   }
 }

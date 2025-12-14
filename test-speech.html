@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Speech API Test</title>
+</head>
+<body>
+    <h1>Speech Recognition Test</h1>
+    <button id="testBtn">Test Speech Recognition</button>
+    <div id="output"></div>
+    
+    <script>
+        const output = document.getElementById('output');
+        
+        output.innerHTML = '<h2>Browser Info:</h2>';
+        output.innerHTML += '<p>User Agent: ' + navigator.userAgent + '</p>';
+        output.innerHTML += '<p>typeof window.SpeechRecognition: ' + typeof window.SpeechRecognition + '</p>';
+        output.innerHTML += '<p>typeof window.webkitSpeechRecognition: ' + typeof window.webkitSpeechRecognition + '</p>';
+        
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        
+        if (SpeechRecognition) {
+            output.innerHTML += '<p style="color: green;">✅ Speech Recognition is AVAILABLE</p>';
+            
+            document.getElementById('testBtn').onclick = function() {
+                const recognition = new SpeechRecognition();
+                recognition.lang = 'ne-NP';
+                recognition.interimResults = true;
+                
+                recognition.onstart = () => {
+                    output.innerHTML += '<p style="color: blue;">🎤 Started listening...</p>';
+                };
+                
+                recognition.onresult = (event) => {
+                    const transcript = event.results[0][0].transcript;
+                    output.innerHTML += '<p>📝 Heard: ' + transcript + '</p>';
+                };
+                
+                recognition.onerror = (event) => {
+                    output.innerHTML += '<p style="color: red;">❌ Error: ' + event.error + '</p>';
+                };
+                
+                recognition.start();
+            };
+        } else {
+            output.innerHTML += '<p style="color: red;">❌ Speech Recognition is NOT AVAILABLE</p>';
+            document.getElementById('testBtn').disabled = true;
+        }
+    </script>
+</body>
+</html>
+
