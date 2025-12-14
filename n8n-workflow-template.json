@@ -1,0 +1,93 @@
+{
+  "name": "TeleMedicine Nepal - Patient Intake",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "telemedicine-patient",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-node",
+      "name": "Webhook - Receive Patient Data",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [250, 300],
+      "webhookId": "telemedicine-patient"
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "patientName",
+              "value": "={{ $json.body.name }}"
+            },
+            {
+              "name": "symptoms",
+              "value": "={{ $json.body.symptoms }}"
+            },
+            {
+              "name": "timestamp",
+              "value": "={{ $json.body.timestamp }}"
+            },
+            {
+              "name": "platform",
+              "value": "={{ $json.body.platform }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-node",
+      "name": "Extract Patient Data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ {\n  \"success\": true,\n  \"message\": \"Patient data received successfully\",\n  \"appointmentDetails\": {\n    \"specialist\": \"Neurologist\",\n    \"doctor\": \"Dr. Raj\",\n    \"hospital\": \"Norvic\",\n    \"time\": \"9-1\"\n  }\n} }}"
+      },
+      "id": "respond-node",
+      "name": "Respond to App",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [850, 300]
+    }
+  ],
+  "connections": {
+    "Webhook - Receive Patient Data": {
+      "main": [
+        [
+          {
+            "node": "Extract Patient Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Patient Data": {
+      "main": [
+        [
+          {
+            "node": "Respond to App",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {},
+  "versionId": "1",
+  "id": "telemedicine-nepal-workflow",
+  "meta": {
+    "instanceId": "local"
+  },
+  "tags": []
+}
+

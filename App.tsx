@@ -12,8 +12,14 @@ import {
   Platform,
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
+// Import n8n integration utilities
+import { sendPatientData } from './n8n-config';
 
+// Keep Google Apps Script as fallback
 const BACKEND_URL = "https://script.google.com/macros/s/AKfycbzVuPb_eAW_mX1inqY6qii8aDzdwO-M7oBHYAkFj2MzhuxesSMalFWekdzjCVHo7DF5nA/exec";
+
+// n8n Integration Flag - Set to true to use n8n, false to use Google Apps Script
+const USE_N8N = true;
 
 // Declare Web Speech API types for TypeScript
 declare global {
@@ -482,39 +488,86 @@ export default function App() {
 
     setShowModal(true);
     setModalTitle('Processing...');
-    setModalContent('Connecting to AI Specialist...');
-
-    const formData = new FormData();
-    formData.append('name', patientName);
-    formData.append('symptoms', symptoms);
+    setModalContent(USE_N8N
+      ? 'Connecting to n8n automation workflow...'
+      : 'Connecting to AI Specialist...');
 
     try {
-      const response = await fetch(BACKEND_URL, {
-        method: 'POST',
-        body: formData,
-      });
-      const data = await response.json();
+      let result;
 
-      if (data.result === 'success') {
+      if (USE_N8N) {
+        // 🔄 NEW: Use n8n workflow automation
+        console.log('🔄 Using n8n workflow automation');
+
+        result = await sendPatientData(
+          {
+            name: patientName,
+            symptoms: symptoms,
+            timestamp: new Date().toISOString(),
+            platform: Platform.OS,
+          },
+          BACKEND_URL // Fallback to Google Apps Script if n8n fails
+        );
+
+        if (!result.success) {
+          throw new Error(result.error || 'Failed to send data');
+        }
+
+        // Success! Show appointment details
         setModalTitle('✅ Appointment Confirmed!');
         setModalContent(
           `तपाईंको लक्षण अनुसार:\n\n` +
-          `विशेषज्ञ: Neurologist\n` +
-          `डाक्टर: Dr. Raj\n` +
-          `अस्पताल: Norvic\n` +
-          `समय: 9-1\n\n` +
-          `We have forwarded your request to the doctor. You will be notified once the doctor approves.`
+          `विशेषज्ञ: ${result.appointmentDetails?.specialist || 'Neurologist'}\n` +
+          `डाक्टर: ${result.appointmentDetails?.doctor || 'Dr. Raj'}\n` +
+          `अस्पताल: ${result.appointmentDetails?.hospital || 'Norvic'}\n` +
+          `समय: ${result.appointmentDetails?.time || '9-1'}\n\n` +
+          `We have forwarded your request to the doctor via n8n automation. ` +
+          `You will be notified once the doctor approves.`
         );
-        setSymptoms('');
-        finalTranscripts.current = '';
-        setInterimText('');
       } else {
-        throw new Error(data.error || 'Unknown error');
+        // 📝 OLD: Use Google Apps Script (original method)
+        console.log('📝 Using Google Apps Script (original method)');
+
+        const formData = new FormData();
+        formData.append('name', patientName);
+        formData.append('symptoms', symptoms);
+
+        const response = await fetch(BACKEND_URL, {
+          method: 'POST',
+          body: formData,
+        });
+        const data = await response.json();
+
+        if (data.result === 'success') {
+          setModalTitle('✅ Appointment Confirmed!');
+          setModalContent(
+            `तपाईंको लक्षण अनुसार:\n\n` +
+            `विशेषज्ञ: Neurologist\n` +
+            `डाक्टर: Dr. Raj\n` +
+            `अस्पताल: Norvic\n` +
+            `समय: 9-1\n\n` +
+            `We have forwarded your request to the doctor. You will be notified once the doctor approves.`
+          );
+        } else {
+          throw new Error(data.error || 'Unknown error');
+        }
       }
+
+      // Clear form after successful submission
+      setSymptoms('');
+      finalTranscripts.current = '';
+      setInterimText('');
+
     } catch (err) {
       setModalTitle('❌ Error');
-      setModalContent('Connection failed. Please check internet.');
-      console.error(err);
+      setModalContent(
+        USE_N8N
+          ? 'n8n connection failed. Make sure n8n is running on http://localhost:5678\n\n' +
+            'To start n8n, run: npx n8n\n\n' +
+            'Or set USE_N8N = false in App.tsx to use Google Apps Script.'
+          : 'Connection failed. Please check internet.'
+      );
+      console.error('❌ Submit error:', err);
     }
   };
 
@@ -536,6 +589,9 @@ export default function App() {
                 : ExpoSpeechRecognitionModule
                   ? 'Mobile - Voice Enabled ✅'
                   : 'Mobile - Type Mode 📝'}
+            </Text>
+            <Text style={styles.automationBadge}>
+              {USE_N8N ? '🔄 n8n Automation Active' : '📝 Google Apps Script'}
             </Text>
           </View>
 
@@ -700,6 +756,17 @@ const styles = StyleSheet.create({
   subtitle: {
     fontSize: 12,
     color: '#6b7280',
+  },
+  automationBadge: {
+    fontSize: 11,
+    color: '#059669',
+    fontWeight: '600',
+    marginTop: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    backgroundColor: '#d1fae5',
+    borderRadius: 12,
+    overflow: 'hidden',
   },
   label: {
     fontSize: 13,

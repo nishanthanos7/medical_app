@@ -2,6 +2,8 @@
 
 React Native/Expo app with **Nepali voice recognition** for medical consultations.
 
+**NEW:** 🔄 **n8n Automation Integration** - Automate patient intake, notifications, and workflows!
+
 ## 🚀 Quick Start
 
 ```bash
@@ -12,6 +14,22 @@ npm start
 Then:
 - Press **`w`** for web (voice works ✅)
 - Scan QR with Expo Go (typing only, voice doesn't work in Expo Go)
+
+## 🔄 n8n Automation (NEW!)
+
+This app now supports **n8n workflow automation** for:
+- 📊 Automatic data logging to Google Sheets
+- 📧 Email notifications to doctors
+- 📱 SMS/WhatsApp alerts
+- 🔄 Custom workflow automation
+
+**Quick Setup:**
+1. Run n8n: `npx n8n`
+2. Import workflow: `n8n-workflow-template.json`
+3. Activate the workflow
+4. Test with: `node test-n8n-integration.js`
+
+📖 **Full Guide**: See [N8N_QUICK_START.md](./N8N_QUICK_START.md)
 
 ## 🎤 Voice Recognition
 
